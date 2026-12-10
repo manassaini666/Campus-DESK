@@ -1,3 +1,47 @@
+const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const STATUSES = ["todo", "in_progress", "done"];
+
+// In-memory state (resets on page refresh)
+let subjects = [];
+let expenses = [];
+let tasks = [];
+
+let nextId = Date.now();
+function makeId() {
+  return nextId++;
+}
+
+function todayDate() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function escapeHTML(str) {
+  return String(str)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+// Theme switch
+const themeBtn = document.getElementById("theme-btn");
+themeBtn.onclick = () => {
+  document.body.classList.toggle("dark");
+};
+
+// Tab switching
+const tabs = document.querySelectorAll(".tab");
+const pages = document.querySelectorAll(".page");
+
+function showTab(name) {
+  tabs.forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === name));
+  pages.forEach((sec) => sec.classList.toggle("hidden", sec.id !== name));
+}
+
+tabs.forEach((btn) => {
+  btn.onclick = () => showTab(btn.dataset.tab);
+});
 // ---------------- ATTENDANCE ----------------
 function getAttendanceStats(sub) {
   const marks = Object.values(sub.marks || {});
@@ -125,6 +169,7 @@ document.getElementById("expense-form").onsubmit = (e) => {
 
 
 // ---------------- TASKS ----------------
+
 function moveTask(id, step) {
   const task = tasks.find((t) => t.id === id);
   if (!task) return;
@@ -244,4 +289,3 @@ showTab("attendance");
 renderAttendance();
 renderExpenses();
 renderTasks();
-
