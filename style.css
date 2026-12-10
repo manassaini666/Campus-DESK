@@ -1,4 +1,4 @@
-cat << 'EOF' >> style.css
+
 
 .days {
   display: flex;
@@ -139,5 +139,105 @@ cat << 'EOF' >> style.css
   display: flex;
   flex-direction: column;
   gap: 5px;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="date"],
+input[type="month"],
+select {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px 11px;
+  min-height: 40px;
+}
+
+
+
+/* Kanban Board */
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.col {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  min-height: 140px;
+}
+
+.col-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.task {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.task.overdue {
+  border-color: var(--bad);
+}
+
+.task.overdue .date-text {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.sub-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+}
+
+.sub-row label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.sub-row.done span {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.sub-form {
+  display: flex;
+  gap: 6px;
+}
+
+.sub-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 32px;
+  padding: 5px 8px;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 720px) {
+  .board {
+    grid-template-columns: 1fr;
+  }
+
+  .small-box {
+    width: 100%;
+  }
 }
 EOF
