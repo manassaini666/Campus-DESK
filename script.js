@@ -50,6 +50,78 @@ function deleteSubject(id) {
   subjects = subjects.filter((s) => s.id !== id);
   renderAttendance();
 }
+// ---------------- EXPENSES ----------------
+const expDate = document.getElementById("exp-date");
+const expMonth = document.getElementById("exp-month");
+expDate.value = todayDate();
+expMonth.value = todayDate().slice(0, 7);
+expMonth.onchange = renderExpenses;
+
+function deleteExpense(id) {
+  expenses = expenses.filter((item) => item.id !== id);
+  renderExpenses();
+}
+
+function renderExpenses() {
+  const month = expMonth.value || todayDate().slice(0, 7);
+  const monthly = expenses
+    .filter((item) => item.date.startsWith(month))
+    .sort((a, b) => b.date.localeCompare(a.date));
+
+  const total = monthly.reduce((sum, item) => sum + item.amount, 0);
+  document.getElementById("exp-total").textContent = " ₹ " + total.toLocaleString("en-IN");
+
+  // Category breakdown
+  const breakdown = document.getElementById("exp-breakdown");
+  if (monthly.length === 0) {
+    breakdown.innerHTML = `<p class="muted" style="margin-top:10px">Nothing logged for this month yet.</p>`;
+  } else {
+    const sums = {};
+    monthly.forEach((item) => {
+      sums[item.category] = (sums[item.category] || 0) + item.amount;
+    });
+    const sorted = Object.entries(sums).sort((a, b) => b[1] - a[1]);
+    breakdown.innerHTML = sorted.map(([cat, amt]) => `
+      <div class="break-row">
+        <div class="between"><strong>${escapeHTML(cat)}</strong><span> ₹ ${amt.toLocaleString("en-IN")}</span> </div>
+        <div class="bar"><div class="bar-fill" style="width: ${(amt / total) * 100}%"></div></div>
+      </div>`).join("");
+  }
+
+  // Entries list
+  const list = document.getElementById("exp-list");
+  if (monthly.length === 0) {
+    list.innerHTML = `<p class="muted">No entries yet.</p>`;
+  } else {
+    list.innerHTML = monthly.map((item) => `
+      <div class="list-item">
+        <div>
+          <strong> ₹ ${item.amount.toLocaleString("en-IN")} ${escapeHTML(item.category)}</strong>
+          <div class="muted">${item.date}${item.note ? " · " + escapeHTML(item.note) : ""}</div>
+        </div>
+        <button class="btn sm danger" onclick="deleteExpense(${item.id})">Delete</button>
+      </div>`).join("");
+  }
+}
+
+document.getElementById("expense-form").onsubmit = (e) => {
+  e.preventDefault();
+  const amountInput = document.getElementById("exp-amount");
+  const amount = Number(amountInput.value);
+  if (!amount || amount <= 0) return amountInput.focus();
+
+  const date = expDate.value || todayDate();
+  const category = document.getElementById("exp-cat").value;
+  const note = document.getElementById("exp-note").value.trim();
+
+  expenses.push({ id: makeId(), amount, category, date, note });
+  amountInput.value = "";
+  document.getElementById("exp-note").value = "";
+  expMonth.value = date.slice(0, 7);
+  renderExpenses();
+};
+```[cite: 1, 2]
+
 
 
 // ---------------- TASKS ----------------
