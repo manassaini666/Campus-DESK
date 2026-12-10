@@ -50,3 +50,125 @@ function deleteSubject(id) {
   subjects = subjects.filter((s) => s.id !== id);
   renderAttendance();
 }
+
+
+// ---------------- TASKS ----------------
+function moveTask(id, step) {
+  const task = tasks.find((t) => t.id === id);
+  if (!task) return;
+  const next = STATUSES[STATUSES.indexOf(task.status) + step];
+  if (!next) return;
+  task.status = next;
+  task.finishedDate = next === "done" ? todayDate() : null;
+  renderTasks();
+}
+
+function deleteTask(id) {
+  tasks = tasks.filter((t) => t.id !== id);
+  renderTasks();
+}
+
+function addSubtask(e, taskId) {
+  e.preventDefault();
+  const input = e.target.querySelector("input");
+  const title = input.value.trim();
+  if (!title) return;
+  const task = tasks.find((t) => t.id === taskId);
+  if (!task) return;
+  task.subtasks.push({ id: makeId(), title, done: false });
+  renderTasks();
+}
+
+function toggleSubtask(taskId, subId) {
+  const task = tasks.find((t) => t.id === taskId);
+  const sub = task && task.subtasks.find((s) => s.id === subId);
+  if (!sub) return;
+  sub.done = !sub.done;
+  renderTasks();
+}
+
+function deleteSubtask(taskId, subId) {
+  const task = tasks.find((t) => t.id === taskId);
+  if (!task) return;
+  task.subtasks = task.subtasks.filter((s) => s.id !== subId);
+  renderTasks();
+}
+
+function renderTasks() {
+  const today = todayDate();
+
+  STATUSES.forEach((status) => {
+    const col = document.getElementById("col-" + status);
+    const list = tasks
+      .filter((t) => t.status === status)
+      .sort((a, b) => (a.deadline || "9999-99-99").localeCompare(b.deadline || "9999-99-99"));
+
+    document.getElementById("count-" + status).textContent = list.length;
+
+    if (list.length === 0) {
+      col.innerHTML = `<p class="muted">Empty</p>`;
+      return;
+    }
+
+    col.innerHTML = list.map((task) => {
+      const overdue = task.deadline && task.deadline < today && task.status !== "done";
+      let dateText = "No deadline";
+      if (task.status === "done") dateText = "Finished " + (task.finishedDate || today);
+      else if (overdue) dateText = "Overdue, was due " + task.deadline;
+      else if (task.deadline) dateText = "Due " + task.deadline;
+
+      const subs = task.subtasks || [];
+      const doneCount = subs.filter((s) => s.done).length;
+      const allDone = subs.length > 0 && doneCount === subs.length && task.status !== "done";
+
+      return `
+        <div class="task ${overdue ? "overdue" : ""}">
+          <strong>${escapeHTML(task.title)}</strong>
+          <div class="muted date-text">${dateText}</div>
+          ${subs.length ? `
+            <div class="muted">${doneCount}/${subs.length} done</div>
+            <div class="bar"><div class="bar-fill ok" style="width:${(doneCount / subs.length) * 100}%"></div></div>
+            ${allDone ? `<span class="tag ok">All subtasks done. Move it to Done?</span>` : ""}
+            ${subs.map((s) => `
+              <div class="sub-row ${s.done ? "done" : ""}">
+                <label>
+                  <input type="checkbox" ${s.done ? "checked" : ""} onchange="toggleSubtask(${task.id}, ${s.id})" />
+                  <span>${escapeHTML(s.title)}</span>
+                </label>
+                <button class="btn sm" onclick="deleteSubtask(${task.id}, ${s.id})">×</button>
+              </div>`).join("")}
+          ` : ""}
+          <form class="sub-form" onsubmit="addSubtask(event, ${task.id})">
+            <input type="text" placeholder="Add a subtask" maxlength="100" />
+            <button class="btn sm" type="submit">Add</button>
+          </form>
+          <div class="between">
+            <div class="gap">
+              ${task.status !== "todo" ? `<button class="btn sm" onclick="moveTask(${task.id}, -1)">←</button>` : ""}
+              ${task.status !== "done" ? `<button class="btn sm" onclick="moveTask(${task.id}, 1)">→</button>` : ""}
+            </div>
+            <button class="btn sm danger" onclick="deleteTask(${task.id})">Delete</button>
+          </div>
+        </div>`;
+    }).join("");
+  });
+}
+
+document.getElementById("task-form").onsubmit = (e) => {
+  e.preventDefault();
+  const titleInput = document.getElementById("task-title");
+  const title = titleInput.value.trim();
+  if (!title) return titleInput.focus();
+
+  const deadline = document.getElementById("task-deadline").value;
+  tasks.push({ id: makeId(), title, deadline, status: "todo", finishedDate: null, subtasks: [] });
+  titleInput.value = "";
+  document.getElementById("task-deadline").value = "";
+  renderTasks();
+};
+
+// Start app
+showTab("attendance");
+renderAttendance();
+renderExpenses();
+renderTasks();
