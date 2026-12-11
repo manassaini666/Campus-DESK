@@ -1,0 +1,65 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Desk</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Campus Desk</h1>
+        <p class="muted">Attendance, spending and deadlines in one place.</p>
+      </div>
+      <button id="theme-btn" class="btn" type="button">Switch theme</button>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="attendance" type="button">Attendance</button>
+      <button class="tab" data-tab="expenses" type="button">Expenses</button>
+      <button class="tab" data-tab="tasks" type="button">Tasks</button>
+    </nav>
+
+    <!-- Attendance -->
+    <section id="attendance" class="page">
+      <div class="box">
+        <h2>Add a subject</h2>
+        <form id="subject-form">
+          <div class="row">
+            <div class="field grow">
+              <label for="sub-name">Subject</label>
+              <input id="sub-name" type="text" placeholder="e.g. DBMS" />
+            </div>
+            <div class="field small-box">
+              <label for="sub-min">Minimum %</label>
+              <input id="sub-min" type="number" min="1" max="99" value="75" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Class days</label>
+            <div class="days" id="sub-days">
+              <label><input type="checkbox" value="0" /> Sun</label>
+              <label><input type="checkbox" value="1" checked /> Mon</label>
+              <label><input type="checkbox" value="2" checked /> Tue</label>
+              <label><input type="checkbox" value="3" checked /> Wed</label>
+              <label><input type="checkbox" value="4" checked /> Thu</label>
+              <label><input type="checkbox" value="5" checked /> Fri</label>
+              <label><input type="checkbox" value="6" /> Sat</label>
+            </div>
+          </div>
+
+          <button class="btn primary" type="submit">Add subject</button>
+        </form>
+      </div>
+
+      <div class="box">
+        <h2 id="today-title">Today</h2>
+        <div id="today-list"></div>
+      </div>
+
+      <div id="subject-cards" class="grid"></div>
+    </section>
