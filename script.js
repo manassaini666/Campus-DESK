@@ -94,6 +94,97 @@ function deleteSubject(id) {
   subjects = subjects.filter((s) => s.id !== id);
   renderAttendance();
 }
+
+function renderAttendance() {
+    const today = todayDate();
+    const weekday = new Date().getDay();
+
+    document.getElementById("today-title").textContent =
+        "Today, " + new Date().toLocaleDateString("en-IN", {
+            weekday: "long",
+            day: "numeric",
+            month: "short"
+        });
+
+    // Today's classes
+    const todayList = document.getElementById("today-list");
+    const todays = subjects.filter((s) => s.days.includes(weekday));
+
+    if (todays.length === 0) {
+        todayList.innerHTML = `<p class="muted">No classes scheduled today. Add subjects with their class days above.</p>`;
+    } else {
+        todayList.innerHTML = todays.map((sub) => {
+            const { attended, total } = getAttendanceStats(sub);
+            const pct = total ? Math.round((attended / total) * 1000) / 10 + "%" : "–%";
+            const mark = (sub.marks || {})[today];
+
+            return `
+                <div class="list-item">
+                    <div>
+                        <strong>${escapeHTML(sub.name)}</strong>
+                        <div class="muted">${attended}/${total} (${pct}) · min ${sub.min}%</div>
+                    </div>
+                    <div class="gap">
+                        <button class="btn sm ${mark === "present" ? "present" : ""}" onclick="markToday(${sub.id}, 'present')">Present</button>
+                        <button class="btn sm ${mark === "absent" ? "absent" : ""}" onclick="markToday(${sub.id}, 'absent')">Absent</button>
+                    </div>
+                </div>`;
+        }).join("");
+    }
+
+    // Subject cards
+    const cards = document.getElementById("subject-cards");
+    cards.innerHTML = subjects.map((sub) => {
+        const { attended, total } = getAttendanceStats(sub);
+        const pct = total ? Math.round((attended / total) * 1000) / 10 : null;
+        const tag = getAttendanceTag(attended, total, sub.min);
+        const daysText = sub.days.map((d) => DAY_NAMES[d]).join(", ");
+
+        return `
+            <div class="card">
+                <div class="between">
+                    <h3>${escapeHTML(sub.name)}</h3>
+                    <button class="btn sm danger" onclick="deleteSubject(${sub.id})">Delete</button>
+                </div>
+                <div class="big">${pct === null ? "–%" : pct + "%"}</div>
+                <div class="bar"><div class="bar-fill ${tag.tone}" style="width: ${pct || 0}%"></div></div>
+                <span class="tag ${tag.tone}">${tag.text}</span>
+                <p class="muted">${attended} attended of ${total} · minimum ${sub.min}%${daysText ? " · " + daysText : ""}</p>
+                <div class="gap">
+                    <button class="btn sm" onclick="addPast(${sub.id}, 'present')">+ Present</button>
+                    <button class="btn sm" onclick="addPast(${sub.id}, 'absent')">+ Absent</button>
+                </div>
+            </div>`;
+    }).join("");
+}
+
+document.getElementById("subject-form").onsubmit = (e) => {
+    e.preventDefault();
+
+    const nameInput = document.getElementById("sub-name");
+    const minInput = document.getElementById("sub-min");
+
+    const name = nameInput.value.trim();
+    if (!name) return nameInput.focus();
+
+    const min = Number(minInput.value);
+    if (min < 1 || min > 99) return alert("Minimum % must be between 1 and 99.");
+
+    const days = [...document.querySelectorAll("#sub-days input:checked")].map((c) => Number(c.value));
+
+    subjects.push({
+        id: makeId(),
+        name,
+        min,
+        days,
+        pastPresent: 0,
+        pastAbsent: 0,
+        marks: {}
+    });
+
+    nameInput.value = "";
+    renderAttendance();
+};
 // ---------------- EXPENSES ----------------
 const expDate = document.getElementById("exp-date");
 const expMonth = document.getElementById("exp-month");
