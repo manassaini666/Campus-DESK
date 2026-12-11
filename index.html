@@ -63,3 +63,91 @@
 
       <div id="subject-cards" class="grid"></div>
     </section>
+<!-- Expenses -->
+    <section id="expenses" class="page hidden">
+      <div class="box">
+        <h2>Log an expense</h2>
+        <form id="expense-form" class="row end">
+          <div class="field small-box">
+            <label for="exp-amount">Amount (₹)</label>
+            <input id="exp-amount" type="number" min="0" step="any" />
+          </div>
+          <div class="field">
+            <label for="exp-cat">Category</label>
+            <select id="exp-cat">
+              <option value="Food">Food</option>
+              <option value="Travel">Travel</option>
+              <option value="Books">Books</option>
+              <option value="Laundry">Laundry</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="exp-date">Date</label>
+            <input id="exp-date" type="date" />
+          </div>
+          <div class="field grow">
+            <label for="exp-note">Note</label>
+            <input id="exp-note" type="text" placeholder="optional" />
+          </div>
+          <button class="btn primary" type="submit">Add expense</button>
+        </form>
+      </div>
+
+      <div class="box">
+        <div class="between">
+          <div>
+            <h2>Monthly summary</h2>
+            <div id="exp-total" class="big">₹0</div>
+          </div>
+          <div class="field">
+            <label for="exp-month">Month</label>
+            <input id="exp-month" type="month" />
+          </div>
+        </div>
+        <div id="exp-breakdown"></div>
+      </div>
+
+      <div class="box">
+        <h2>Entries this month</h2>
+        <div id="exp-list"></div>
+      </div>
+    </section>
+
+    <!-- Tasks -->
+    <section id="tasks" class="page hidden">
+      <div class="box">
+        <h2>Add a task</h2>
+        <form id="task-form" class="row end">
+          <div class="field grow">
+            <label for="task-title">Title</label>
+            <input id="task-title" type="text" placeholder="e.g. DBMS assignment 2" />
+          </div>
+          <div class="field">
+            <label for="task-deadline">Deadline</label>
+            <input id="task-deadline" type="date" />
+          </div>
+          <button class="btn primary" type="submit">Add task</button>
+        </form>
+      </div>
+
+      <div class="board">
+        <div class="col">
+          <div class="between"><h3>To do</h3><span id="count-todo" class="muted">0</span></div>
+          <div id="col-todo" class="col-body"></div>
+        </div>
+        <div class="col">
+          <div class="between"><h3>In progress</h3><span id="count-in_progress" class="muted">0</span></div>
+          <div id="col-in_progress" class="col-body"></div>
+        </div>
+        <div class="col">
+          <div class="between"><h3>Done</h3><span id="count-done" class="muted">0</span></div>
+          <div id="col-done" class="col-body"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
